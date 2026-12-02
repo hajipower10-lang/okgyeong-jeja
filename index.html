@@ -2411,10 +2411,13 @@ module.exports = KoreanLunarCalendar;
     // 0. 양력·음력 날짜 입력 (한국천문연구원 기준 음력 변환)
     // =========================================================================
     const LUNAR = (typeof window.KoreanLunarCalendar === 'function') ? new window.KoreanLunarCalendar() : null;
+    const LUNAR_MIN_YEAR = 1899;   // 양력 1900년 1월 초는 음력 1899년
     const LUNAR_MAX_YEAR = 2050;
+    const LUNAR_MAX_MONTH = 11;    // 변환 라이브러리 상한: 음력 2050-11-18
+    const LUNAR_MAX_DAY = 18;
     const DATE_FIELDS = {
-      in: { hidden: 'input-date', cal: 'solar', label: '생년월일', onChange: () => runAnalysis() },
-      p: { hidden: 'partner-date', cal: 'solar', label: '생년월일', onChange: () => {} }
+      in: { hidden: 'input-date', cal: 'solar', valid: true, label: '생년월일', onChange: () => runAnalysis() },
+      p: { hidden: 'partner-date', cal: 'solar', valid: true, label: '생년월일', onChange: () => {} }
     };
     const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -2446,15 +2449,16 @@ module.exports = KoreanLunarCalendar;
       const F = DATE_FIELDS[f];
       const $ = (id) => document.getElementById(`${f}-${id}`);
       const lunar = F.cal === 'lunar';
-      const y = fillSelect($('y'), 1900, lunar ? LUNAR_MAX_YEAR : 2100, Number($('y').value) || 1990, '년');
-      const m = fillSelect($('m'), 1, 12, Number($('m').value) || 1, '월');
+      const y = fillSelect($('y'), lunar ? LUNAR_MIN_YEAR : 1900, lunar ? LUNAR_MAX_YEAR : 2100, Number($('y').value) || 1990, '년');
+      const m = fillSelect($('m'), 1, lunar && y === LUNAR_MAX_YEAR ? LUNAR_MAX_MONTH : 12, Number($('m').value) || 1, '월');
       const leapM = lunar ? lunarLeapMonth(y) : 0;
       const leapBox = $('leap');
       if (leapM !== m) leapBox.checked = false;
       $('leap-wrap').classList.toggle('hidden', leapM !== m);
       $('leap-wrap').classList.toggle('flex', leapM === m);
       const leap = lunar && leapBox.checked;
-      const dMax = lunar ? LUNAR.getLunarMonthDays(y, m, leap) : solarMonthDays(y, m);
+      let dMax = lunar ? LUNAR.getLunarMonthDays(y, m, leap) : solarMonthDays(y, m);
+      if (lunar && y === LUNAR_MAX_YEAR && m === LUNAR_MAX_MONTH && !leap) dMax = Math.min(dMax, LUNAR_MAX_DAY);
       const d = fillSelect($('d'), 1, dMax, Number($('d').value) || 1, '일');
 
       $('label').textContent = `${F.label} (${lunar ? '음력' : '양력'})`;
@@ -2463,13 +2467,15 @@ module.exports = KoreanLunarCalendar;
       let hint = '';
       if (lunar) {
         const s = lunarToSolar(y, m, d, leap);
-        if (s) {
+        F.valid = !!s && s.y >= 1900;
+        if (F.valid) {
           document.getElementById(F.hidden).value = `${s.y}-${pad2(s.m)}-${pad2(s.d)}`;
           hint = `→ 양력 ${s.y}년 ${s.m}월 ${s.d}일${leapM ? ` · ${y}년은 윤${leapM}월이 있습니다` : ''}`;
         } else {
-          hint = '음력 날짜를 변환할 수 없습니다.';
+          hint = s ? `양력 ${s.y}년은 지원하지 않습니다 (1900년 이후만 가능).` : '음력 날짜를 변환할 수 없습니다.';
         }
       } else {
+        F.valid = true;
         document.getElementById(F.hidden).value = `${y}-${pad2(m)}-${pad2(d)}`;
         const l = solarToLunar(y, m, d);
         if (l) hint = `→ 음력 ${l.y}년 ${l.leap ? '윤' : ''}${l.m}월 ${l.d}일`;
@@ -2488,7 +2494,7 @@ module.exports = KoreanLunarCalendar;
         F.cal = 'solar';
         [y, m, d] = (solarStr || '1990-01-01').split('-').map(Number);
       }
-      fillSelect($('y'), 1900, 2100, y, '년');
+      fillSelect($('y'), LUNAR_MIN_YEAR, 2100, y, '년');
       fillSelect($('m'), 1, 12, m, '월');
       fillSelect($('d'), 1, 31, d, '일');
       $('leap').checked = leap;
@@ -2518,7 +2524,8 @@ module.exports = KoreanLunarCalendar;
           const [y, m, d] = solar.split('-').map(Number);
           if (btn.dataset.cal === 'lunar') {
             const l = solarToLunar(y, m, d);
-            setDateField(f, solar, 'lunar', l || { y: Math.min(y, LUNAR_MAX_YEAR), m, d: Math.min(d, 29), leap: false });
+            if (!l) { showToast(`음력 변환은 양력 ${LUNAR_MAX_YEAR}년까지만 지원합니다.`); return; }
+            setDateField(f, solar, 'lunar', l);
           } else {
             setDateField(f, solar, 'solar');
           }
@@ -2592,7 +2599,7 @@ module.exports = KoreanLunarCalendar;
         <div class="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 transition hover:border-stone-400">
           <button type="button" class="load-profile-btn flex-1 text-left" data-id="${p.id}">
             <div class="font-semibold text-stone-800">${escapeHtml(p.name)} <span class="font-normal text-stone-500">(${p.gender === 'M' ? '남' : '여'})</span></div>
-            <div class="text-[11px] text-stone-500">${p.cal === 'lunar' && p.lunar ? lunarLabel(p.lunar) : p.dateStr} ${p.timeUnknown ? '시간미상' : p.timeStr}</div>
+            <div class="text-[11px] text-stone-500">${escapeHtml(p.cal === 'lunar' && p.lunar ? lunarLabel(p.lunar) : p.dateStr)} ${p.timeUnknown ? '시간미상' : escapeHtml(p.timeStr)}</div>
           </button>
           <div class="flex items-center gap-1">
             <button type="button" class="use-compat-btn rounded-md bg-white px-2 py-1 text-[11px] font-medium text-stone-700 border border-stone-200 hover:bg-stone-100" data-id="${p.id}">궁합</button>
@@ -2687,6 +2694,7 @@ module.exports = KoreanLunarCalendar;
     }
 
     function runAnalysis() {
+      if (!DATE_FIELDS.in.valid) return; // 변환 불가 음력 날짜: 이전 날짜로 계산하지 않음
       state.name = document.getElementById('input-name').value.trim() || '무명';
       state.dateStr = document.getElementById('input-date').value || '1992-05-15';
       state.calInfo = getDateFieldInfo('in');
@@ -3572,6 +3580,7 @@ module.exports = KoreanLunarCalendar;
     function renderCompatibility() {
       const p1 = state.chartData;
       if (!p1) return;
+      if (!DATE_FIELDS.p.valid) { showToast('상대방 음력 날짜를 변환할 수 없습니다.'); return; }
 
       const pName = document.getElementById('partner-name').value.trim() || '상대방';
       const pDate = document.getElementById('partner-date').value || '1990-09-08';
@@ -3741,6 +3750,7 @@ module.exports = KoreanLunarCalendar;
       });
 
       document.getElementById('btn-save-profile').addEventListener('click', () => {
+        if (!DATE_FIELDS.in.valid) { showToast('변환할 수 없는 음력 날짜는 저장할 수 없습니다.'); return; }
         const entry = {
           id: 'p_' + Date.now(),
           name: document.getElementById('input-name').value.trim() || '무명',

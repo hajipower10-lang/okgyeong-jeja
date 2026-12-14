@@ -205,9 +205,305 @@
     ::-webkit-scrollbar { width: 10px; height: 8px; }
     ::-webkit-scrollbar-thumb { background: #4a2a20; border-radius: 6px; }
     ::-webkit-scrollbar-track { background: var(--sd-bg); }
+    /* ================= 웹툰 인트로 ================= */
+    #intro { background: #050202; position: relative; word-break: keep-all; }
+    #intro-skip {
+      position: fixed; top: 14px; right: 14px; z-index: 60;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(20, 8, 6, 0.78); color: var(--sd-hanji);
+      border: 1px solid var(--sd-gold-soft); font-size: 12px; font-weight: 600;
+      backdrop-filter: blur(6px); transition: opacity .3s;
+    }
+    #intro-skip.is-hidden { opacity: 0; pointer-events: none; }
+    .wt-strip { max-width: 560px; margin: 0 auto; padding: 0 0 40px; }
+    .wt-panel {
+      position: relative; overflow: hidden;
+      margin: 0 0 56px; padding: 48px 28px;
+      border: 2px solid #0c0605;
+      box-shadow: 0 0 0 1px rgba(217,174,85,.18);
+    }
+    .wt-panel:first-child { margin-top: 0; padding-top: 96px; }
+    .wt-center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .wt-h1 { min-height: 70vh; } .wt-h2 { min-height: 60vh; } .wt-h3 { min-height: 90vh; } .wt-h4 { min-height: 100vh; }
+    .wt-dark { background: radial-gradient(ellipse at 50% 0%, #1d0e0b, #050202 70%); }
+    .wt-night { background: linear-gradient(180deg, #0d1426 0%, #1a0e14 60%, #120706 100%); }
+    .wt-gate { background: radial-gradient(ellipse at 50% 30%, #3a1610, #120706 70%); }
+
+    .wt-art { display: block; width: 100%; max-width: 420px; margin: 18px auto; }
+    .wt-narr {
+      display: inline-block; margin: 14px 0; padding: 8px 14px;
+      background: rgba(243,229,198,.06); border-left: 3px solid var(--sd-gold);
+      color: var(--sd-hanji); font-family: 'Noto Serif KR', serif; line-height: 1.6;
+    }
+    .wt-center .wt-narr { border-left: 0; background: none; }
+    /* 점증법: 단계마다 커지고 밝아진다 */
+    .wt-g1 { font-size: 15px; opacity: .7; }
+    .wt-g2 { font-size: 18px; opacity: .85; }
+    .wt-g3 { font-size: 23px; opacity: 1; color: #f7e3b0; }
+    .wt-q { font-family: 'Noto Serif KR', serif; color: var(--sd-hanji); margin: 10px 0; line-height: 1.3; }
+    .wt-s1 { font-size: 16px; opacity: .55; letter-spacing: .02em; }
+    .wt-s2 { font-size: 22px; opacity: .72; letter-spacing: .04em; }
+    .wt-s3 { font-size: 30px; opacity: .88; letter-spacing: .06em; }
+    .wt-s4 { font-size: 42px; font-weight: 700; color: var(--sd-gold); letter-spacing: .08em; text-shadow: 0 0 24px rgba(217,174,85,.45); }
+    .wt-sfx {
+      position: absolute; right: 26px; bottom: 34px; margin: 0;
+      font-family: 'Noto Sans KR', sans-serif; font-weight: 900; font-size: 34px;
+      color: var(--sd-dan-hi); transform: rotate(-12deg); opacity: .85;
+    }
+    .wt-wheel { width: 180px; height: 180px; margin-bottom: 18px; }
+    .wt-spin { transform-origin: 100px 100px; animation: wt-rotate 40s linear infinite; }
+    @keyframes wt-rotate { to { transform: rotate(360deg); } }
+
+    .wt-sage { max-width: 460px; }
+    .wt-bubble {
+      position: relative; max-width: 82%; margin: 18px 0 18px 4px; padding: 14px 18px;
+      background: #fbf3df; color: #2a1712; border-radius: 22px;
+      font-family: 'Noto Serif KR', serif; font-size: 16px; line-height: 1.65;
+      box-shadow: 0 4px 0 #0c0605;
+    }
+    .wt-bubble::after {
+      content: ""; position: absolute; left: 26px; bottom: -12px;
+      border: 12px solid transparent; border-top-color: #fbf3df; border-bottom: 0;
+    }
+    .wt-bubble.wt-right { margin-left: auto; margin-right: 4px; }
+    .wt-bubble.wt-right::after { left: auto; right: 26px; }
+    .wt-bubble.wt-wide { max-width: 100%; font-size: 18px; text-align: center; }
+    .wt-bubble.wt-wide::after { left: 50%; margin-left: -12px; }
+    .wt-bubble strong { color: #a8231b; }
+    .wt-title {
+      margin: 6px 0; font-family: 'Noto Serif KR', serif; font-weight: 700;
+      font-size: clamp(48px, 16vw, 76px); letter-spacing: .12em; color: var(--sd-gold);
+      text-shadow: 0 0 30px rgba(217,174,85,.5);
+    }
+    .wt-quote { margin: 34px 0 0; display: flex; flex-direction: column; gap: 6px; color: var(--sd-hanji); font-family: 'Noto Serif KR', serif; }
+    .wt-han { font-size: 24px; letter-spacing: .18em; color: var(--sd-gold); }
+    .wt-quote span:nth-child(2) { font-size: 16px; }
+    .wt-quote cite { font-size: 12px; color: var(--sd-muted); font-style: normal; }
+
+    /* 광고 컷: 밝게 전환 */
+    .wt-ad {
+      padding: 40px 24px 34px; text-align: center;
+      background: radial-gradient(ellipse at 50% 30%, #fff6e2, #f3d9a6 80%);
+      border: 3px solid #2a1712; box-shadow: 6px 6px 0 #a8231b;
+      color: #2a1712;
+    }
+    .wt-ad-tag { position: absolute; top: 12px; left: 12px; padding: 2px 8px; border: 1px solid #2a1712; border-radius: 4px; font-size: 11px; font-weight: 700; color: #2a1712; background: #fff; }
+    .wt-ad-pre { font-size: 15px; font-weight: 600; color: #7a4a2a; margin: 8px 0; }
+    .wt-ad-hook { font-family: 'Noto Sans KR', sans-serif; font-size: 26px; font-weight: 800; line-height: 1.35; margin: 6px 0 0; }
+    .wt-ad-hook strong { color: #c22e22; }
+    .wt-steak { max-width: 360px; margin: 6px auto 0; }
+    .wt-steam path { animation: wt-steam 2.4s ease-in-out infinite; }
+    .wt-steam path:nth-child(2) { animation-delay: .4s; } .wt-steam path:nth-child(3) { animation-delay: .8s; }
+    @keyframes wt-steam { 0%,100% { transform: translateY(0); opacity: .2; } 50% { transform: translateY(-6px); opacity: .9; } }
+    .wt-ad-brand {
+      margin: 4px 0 6px; font-family: 'Noto Serif KR', serif; font-weight: 700;
+      font-size: clamp(44px, 14vw, 64px); letter-spacing: .1em; color: #a8231b;
+      text-shadow: 3px 3px 0 #2a1712;
+    }
+    .wt-ad-copy { font-size: 15px; line-height: 1.65; margin: 0 0 12px; color: #3a2318; }
+    .wt-ad-joke { display: inline-block; font-size: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(42,23,18,.08); color: #5a3a28; margin: 0; }
+
+    .wt-hongsal { max-width: 300px; }
+    #intro-enter {
+      margin-top: 26px; padding: 14px 34px; border-radius: 999px;
+      background: linear-gradient(180deg, var(--sd-dan-hi), var(--sd-dan));
+      color: #fbe9c4; border: 1px solid var(--sd-gold);
+      font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700; letter-spacing: .12em;
+      box-shadow: 0 0 28px rgba(194,46,34,.5);
+      animation: wt-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes wt-pulse { 0%,100% { box-shadow: 0 0 18px rgba(194,46,34,.35); } 50% { box-shadow: 0 0 38px rgba(217,174,85,.6); } }
+
+    /* 스크롤 등장 */
+    .js-intro .wt-reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s ease; }
+    .js-intro .wt-reveal.is-in { opacity: var(--wt-op, 1); transform: none; }
+    .wt-g1 { --wt-op: .7; } .wt-g2 { --wt-op: .85; } .wt-s1 { --wt-op: .55; } .wt-s2 { --wt-op: .72; } .wt-s3 { --wt-op: .88; } .wt-sfx { --wt-op: .85; }
+    .js-intro .wt-sfx.wt-reveal.is-in { transform: rotate(-12deg); }
+    @media (prefers-reduced-motion: reduce) {
+      .js-intro .wt-reveal { opacity: var(--wt-op, 1); transform: none; transition: none; }
+      .wt-spin, .wt-steam path, #intro-enter { animation: none; }
+    }
+    @media (max-width: 480px) {
+      .wt-panel { padding: 40px 18px; margin-bottom: 40px; }
+      .wt-s4 { font-size: 34px; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
+  <!-- ================= 웹툰 인트로 ================= -->
+  <section id="intro" aria-label="옥경제자 인트로">
+    <button id="intro-skip" type="button">건너뛰기 ↓</button>
+
+    <div class="wt-strip">
+      <!-- 컷 1 · 호기심: 같은 날 태어난 두 사람 -->
+      <div class="wt-panel wt-dark wt-h1">
+        <p class="wt-narr wt-g1 wt-reveal">같은 날, 같은 시각.</p>
+        <svg class="wt-art wt-reveal" viewBox="0 0 320 180" aria-hidden="true">
+          <defs>
+            <radialGradient id="g-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle cx="160" cy="40" r="34" fill="url(#g-glow)"/>
+          <circle cx="160" cy="40" r="6" fill="#ffe7b0"/>
+          <path d="M160 150 Q120 120 60 70" stroke="#d9ae55" stroke-width="2" fill="none" stroke-dasharray="4 5"/>
+          <path d="M160 150 Q200 125 270 150" stroke="#6b5a48" stroke-width="2" fill="none" stroke-dasharray="4 5"/>
+          <g fill="#f3e5c6"><circle cx="150" cy="140" r="5"/><rect x="146" y="146" width="8" height="16" rx="3"/></g>
+          <g fill="#f3e5c6"><circle cx="170" cy="140" r="5"/><rect x="166" y="146" width="8" height="16" rx="3"/></g>
+          <circle cx="60" cy="70" r="9" fill="#ffd27a" opacity=".85"/>
+          <ellipse cx="272" cy="152" rx="26" ry="8" fill="#3a2a22" opacity=".8"/>
+        </svg>
+        <p class="wt-narr wt-g2 wt-reveal">두 아이가 태어났다.</p>
+      </div>
+
+      <div class="wt-panel wt-dark wt-h2">
+        <p class="wt-narr wt-g2 wt-reveal">한 사람은 빛을 따라 걸었고,</p>
+        <p class="wt-narr wt-g2 wt-reveal">한 사람은 안개 속을 헤맸다.</p>
+        <p class="wt-narr wt-g3 wt-reveal">무엇이 둘을 갈라놓았을까?</p>
+      </div>
+
+      <!-- 컷 2 · 점증: 질문이 커진다 -->
+      <div class="wt-panel wt-dark wt-h3 wt-center">
+        <svg class="wt-wheel wt-reveal" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#d9ae55" stroke-opacity=".5"/>
+          <circle cx="100" cy="100" r="66" fill="none" stroke="#d9ae55" stroke-opacity=".3"/>
+          <g class="wt-spin" font-family="Noto Serif KR, serif" font-size="15" fill="#d9ae55" text-anchor="middle">
+            <text x="100" y="22">子</text><text x="139" y="32">丑</text><text x="168" y="61">寅</text><text x="179" y="105">卯</text>
+            <text x="168" y="149">辰</text><text x="139" y="178">巳</text><text x="100" y="188">午</text><text x="61" y="178">未</text>
+            <text x="32" y="149">申</text><text x="21" y="105">酉</text><text x="32" y="61">戌</text><text x="61" y="32">亥</text>
+          </g>
+          <text x="100" y="110" font-family="Noto Serif KR, serif" font-size="30" fill="#f3e5c6" text-anchor="middle">命</text>
+        </svg>
+        <p class="wt-q wt-s1 wt-reveal">우연일까.</p>
+        <p class="wt-q wt-s2 wt-reveal">노력의 차이일까.</p>
+        <p class="wt-q wt-s3 wt-reveal">아니면 처음부터</p>
+        <p class="wt-q wt-s4 wt-reveal">정해진 것일까?</p>
+        <p class="wt-sfx wt-reveal">두근</p>
+      </div>
+
+      <!-- 컷 3 · 철학자 -->
+      <div class="wt-panel wt-night wt-h4">
+        <svg class="wt-art wt-sage wt-reveal" viewBox="0 0 320 260" aria-hidden="true">
+          <circle cx="190" cy="112" r="96" fill="#f1d9a0" opacity=".1"/>
+          <circle cx="190" cy="112" r="74" fill="#f1d9a0"/>
+          <path d="M0 260 L0 200 L50 170 L95 192 L130 176 L130 260 Z" fill="#1d1018"/>
+          <path d="M250 260 L262 190 L292 170 L320 182 L320 260 Z" fill="#1d1018"/>
+          <path d="M70 260 L96 204 L150 192 L236 194 L270 212 L300 260 Z" fill="#0c0605"/>
+          <!-- 소나무 -->
+          <path d="M92 200 Q86 160 98 118" stroke="#0c0605" stroke-width="6" fill="none"/>
+          <path d="M66 136 Q98 116 130 134 Q98 126 66 136Z M74 118 Q100 100 124 116 Q100 110 74 118Z M60 156 Q96 138 128 154 Q96 146 60 156Z" fill="#0c0605"/>
+          <!-- 달 앞에 앉은 선비: 갓·수염·도포 -->
+          <g fill="#0c0605">
+            <ellipse cx="190" cy="132" rx="27" ry="5"/>
+            <rect x="181" y="112" width="18" height="21" rx="4"/>
+            <circle cx="190" cy="144" r="10"/>
+            <path d="M183 150 Q190 176 197 150 Z"/>
+            <path d="M162 196 Q166 154 190 152 Q214 154 218 196 Z"/>
+            <path d="M152 198 Q190 182 230 198 L230 203 L152 203 Z"/>
+          </g>
+        </svg>
+        <div class="wt-bubble wt-reveal">밤이 깊었구나, 젊은이.</div>
+        <div class="wt-bubble wt-right wt-reveal">하늘에는 해와 달이 돌고,<br>땅에는 산과 물이 흐르지.</div>
+        <div class="wt-bubble wt-reveal">사람에게는 태어난 해·달·날·시,<br><strong>네 기둥에 여덟 글자</strong>가 있다네.</div>
+      </div>
+
+      <div class="wt-panel wt-night wt-h2 wt-center">
+        <p class="wt-narr wt-g2 wt-reveal">그것을 일러</p>
+        <p class="wt-title wt-reveal">四柱八字</p>
+        <p class="wt-narr wt-g3 wt-reveal">사주팔자라 한다.</p>
+      </div>
+
+      <div class="wt-panel wt-night wt-h3 wt-center">
+        <div class="wt-bubble wt-wide wt-reveal">운명은 감옥이 아니라 <strong>지도</strong>일세.<br>길을 아는 자는 어둠 속에서도 두려워하지 않지.</div>
+        <blockquote class="wt-quote wt-reveal">
+          <span class="wt-han">不知命 無以爲君子也</span>
+          <span>“명(命)을 알지 못하면 군자가 될 수 없다.”</span>
+          <cite>— 『논어』 요왈편</cite>
+        </blockquote>
+      </div>
+
+      <!-- 컷 4 · 울산한우 광고 -->
+      <div class="wt-panel wt-ad wt-reveal-panel">
+        <span class="wt-ad-tag">광고</span>
+        <p class="wt-ad-pre wt-reveal">잠깐! 운명을 읽기 전에…</p>
+        <p class="wt-ad-hook wt-reveal">기운이 허할 땐<br><strong>고기 한 점</strong>이 보약!</p>
+        <svg class="wt-art wt-steak wt-reveal" viewBox="0 0 320 190" aria-hidden="true">
+          <ellipse cx="160" cy="150" rx="140" ry="26" fill="#2a1712" opacity=".25"/>
+          <ellipse cx="160" cy="132" rx="132" ry="34" fill="#efe6d4"/>
+          <ellipse cx="160" cy="128" rx="120" ry="28" fill="#fffaf0"/>
+          <path d="M70 118 Q80 80 140 78 Q200 70 240 92 Q262 112 236 134 Q196 152 132 146 Q82 142 70 118Z" fill="#b8322a"/>
+          <path d="M92 114 Q130 96 176 104 M110 130 Q150 118 214 124 M150 88 Q190 92 226 108" stroke="#f6d7c8" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M100 100 L120 92 M130 136 L150 130 M190 118 L208 112" stroke="#6a1712" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+          <g class="wt-steam" stroke="#fff4e0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8">
+            <path d="M120 70 Q110 55 122 42 Q132 30 122 16"/>
+            <path d="M160 64 Q150 48 162 36 Q172 24 162 10"/>
+            <path d="M200 70 Q190 55 202 42 Q212 30 202 16"/>
+          </g>
+          <text x="262" y="58" font-size="22" font-weight="900" fill="#c22e22" font-family="Noto Sans KR, sans-serif" transform="rotate(12 262 58)">지글</text>
+        </svg>
+        <p class="wt-ad-brand wt-reveal">울산한우</p>
+        <p class="wt-ad-copy wt-reveal">울산의 바람과 정성으로 키운 한우,<br>오늘 저녁 든든한 한 끼로 기운을 채우세요.</p>
+        <p class="wt-ad-joke wt-reveal">※ 오행으로 보면? 소(丑)는 <b>토(土)</b>의 기운. 중심을 잡아 줍니다.</p>
+      </div>
+
+      <!-- 컷 5 · 본문 진입 -->
+      <div class="wt-panel wt-gate wt-h3 wt-center">
+        <svg class="wt-art wt-hongsal wt-reveal" viewBox="0 0 320 200" aria-hidden="true">
+          <rect x="60" y="40" width="10" height="160" fill="#a8231b"/>
+          <rect x="250" y="40" width="10" height="160" fill="#a8231b"/>
+          <rect x="44" y="44" width="232" height="10" fill="#a8231b"/>
+          <rect x="44" y="70" width="232" height="6" fill="#a8231b"/>
+          <g fill="#a8231b">
+            <rect x="90" y="18" width="4" height="52"/><rect x="112" y="18" width="4" height="52"/><rect x="134" y="18" width="4" height="52"/>
+            <rect x="156" y="12" width="5" height="58"/><rect x="179" y="18" width="4" height="52"/><rect x="201" y="18" width="4" height="52"/><rect x="223" y="18" width="4" height="52"/>
+          </g>
+          <circle cx="158" cy="60" r="11" fill="#d9ae55"/><path d="M158 49 A11 11 0 0 1 158 71 A5.5 5.5 0 0 0 158 60 A5.5 5.5 0 0 1 158 49Z" fill="#a8231b"/>
+          <path d="M70 200 L250 200 L210 110 L110 110 Z" fill="#ffd27a" opacity=".12"/>
+        </svg>
+        <p class="wt-narr wt-g2 wt-reveal">이제, 문을 지나</p>
+        <p class="wt-narr wt-g3 wt-reveal">당신의 여덟 글자를 펼쳐 봅니다.</p>
+        <button id="intro-enter" type="button" class="wt-reveal">운명 펼쳐보기 ↓</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js-intro');
+      var intro = document.getElementById('intro');
+      var skip = document.getElementById('intro-skip');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function goApp() {
+        var target = document.querySelector('header');
+        var top = target.getBoundingClientRect().top + window.pageYOffset;
+        window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+      }
+      skip.addEventListener('click', goApp);
+      document.getElementById('intro-enter').addEventListener('click', goApp);
+      var items = intro.querySelectorAll('.wt-reveal');
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('is-in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            var el = e.target;
+            var sibs = Array.prototype.indexOf.call(el.parentNode.querySelectorAll('.wt-reveal'), el);
+            el.style.transitionDelay = Math.min(sibs, 4) * 0.18 + 's';
+            el.classList.add('is-in');
+            io.unobserve(el);
+          });
+        }, { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
+        items.forEach(function (el) { io.observe(el); });
+      }
+      function onScroll() {
+        var end = intro.offsetTop + intro.offsetHeight - window.innerHeight * 0.5;
+        skip.classList.toggle('is-hidden', window.pageYOffset > end);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
   <!-- 상단 헤더 -->
   <header class="sticky top-0 z-30 border-b border-[#e7e2d8] bg-[#f7f5f0]/95 backdrop-blur">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
